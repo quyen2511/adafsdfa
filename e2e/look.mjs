@@ -40,7 +40,7 @@ try {
   const allin = page.getByRole('button', { name: /^All-in/ });
   if (await allin.isEnabled()) await allin.click(); else await b.click();
   await sleep(900); await shot('5-allin');
-  await page.getByText(/ wins?$/).first().waitFor({ timeout: 90000 });
+  await page.getByText(/ wins?$| split the pot$/).first().waitFor({ timeout: 90000 });
   await sleep(1200); await shot('6-win');
 } finally { await browser.close(); srv.stop(); }
 process.exit(0);

@@ -1,4 +1,4 @@
-import type { ChatMessage, GameEvent, RoomView } from '@poker/shared';
+import { type ChatMessage, type GameEvent, type RoomView, evaluate } from '@poker/shared';
 import { audio } from '../audio/engine';
 import { chips } from '../scene/chipField';
 import { fx } from '../scene/fx';
@@ -78,15 +78,19 @@ class Director {
             useGame.setState({ resultShown: true });
             chips.potTo(e.winners.map((w) => [rel(w.seat), w.amount]), 0);
             audio.pot();
-            const mine = e.winners.some((w) => w.seat === view.mySeat);
-            const names = e.winners.map((w) => view.seats[w.seat]?.nickname).join(' & ');
-            // The largest share may be a side pot, so name the strongest hand first.
-            const top = e.winners.find((w) => w.handName);
-            if (view.phase === 'showdown') { fx.win(e.winners.map((w) => rel(w.seat))); audio.win(mine); }
-            else if (mine) audio.win(false);
-            const total = e.winners.reduce((s, w) => s + w.amount, 0).toLocaleString();
-            this.banner('win', mine && e.winners.length === 1 ? 'You win' : `${names} ${e.winners.length > 1 ? 'win' : 'wins'}`,
-              top && e.winners.length === 1 ? `${total} · ${top.handName}` : `${total} chips`, view.phase === 'showdown' ? 4.5 : 2.6);
+            const showdown = view.phase === 'showdown';
+            const won = e.winners.map((w) => ({ ...w, name: view.seats[w.seat]?.nickname ?? '', score: showdown ? evaluate(w.cards).score : 0 }));
+            const best = Math.max(...won.map((w) => w.score));
+            // The best hand gets the headline. Anyone else won a side pot it could not reach.
+            const top = won.filter((w) => w.score === best), side = won.filter((w) => w.score !== best);
+            const sum = (list: typeof won) => list.reduce((n, w) => n + w.amount, 0).toLocaleString();
+            const names = (list: typeof won) => list.map((w) => w.name).join(' & ');
+            const mine = won.some((w) => w.seat === view.mySeat);
+            if (showdown) { fx.win(won.map((w) => rel(w.seat))); audio.win(mine); } else if (mine) audio.win(false);
+            const title = top.length > 1 ? `${names(top)} split the pot` : top[0]!.seat === view.mySeat ? 'You win' : `${names(top)} wins`;
+            const detail = [`${sum(top)}${top[0]!.handName ? ` · ${top[0]!.handName}` : ' chips'}`];
+            if (side.length) detail.push(`Side pot ${sum(side)} · ${names(side)}`);
+            this.banner('win', title, detail.join('\n'), showdown ? 4.5 : 2.6);
           });
           break;
         }

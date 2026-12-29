@@ -73,7 +73,7 @@ export const SeatPlate = memo(function SeatPlate({ view, rel }: { view: RoomView
         )}
       </div>
       <span ref={betRef} className={`absolute left-0 top-0 rounded-full bg-black/70 px-2.5 py-0.5 text-sm font-bold tabular-nums ${seat.bet ? '' : 'invisible'}`}>{seat.bet.toLocaleString()}</span>
-      <span ref={handRef} className={`absolute left-0 top-0 max-w-44 truncate rounded-full bg-black/80 px-3 py-1 text-xs font-semibold ${shown && seat.handName ? 'animate-none' : 'invisible'} ${won ? 'text-brass' : 'text-ivory/80'}`}>{seat.handName}</span>
+      <span ref={handRef} className={`absolute left-0 top-0 max-w-44 truncate rounded-full bg-black/80 px-3 py-1 text-xs font-semibold ${shown && seat.handName && rel !== 0 ? '' : 'invisible'} ${won ? 'text-brass' : 'text-ivory/80'}`}>{seat.handName}</span>
     </>
   );
 });

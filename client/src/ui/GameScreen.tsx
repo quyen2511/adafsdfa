@@ -97,7 +97,7 @@ function BannerView({ shifted }: { shifted: boolean }) {
         {banner?.kind === 'win' && (
           <div key={banner.id} role="status" className="animate-rise whitespace-nowrap rounded-2xl border border-brass/70 bg-[#17130a]/92 px-7 py-2.5 text-center shadow-[0_0_50px_#e2bd7455]">
             <div className="font-display text-2xl text-brass">{banner.title}</div>
-            <div className="text-sm">{banner.subtitle}</div>
+            <div className="whitespace-pre-line text-sm">{banner.subtitle}</div>
           </div>
         )}
       </div>

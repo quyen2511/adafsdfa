@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
+import compression from 'compression';
 import express from 'express';
 import { Server } from 'socket.io';
 import type { ClientToServer, ServerToClient } from '@poker/shared';
@@ -13,6 +14,7 @@ export interface AppOptions { store: Store; clientDir: string | null; corsOrigin
 export function createApp(o: AppOptions) {
   const app = express();
   app.disable('x-powered-by');
+  app.use(compression());
   const http = createServer(app);
   const io = new Server<ClientToServer, ServerToClient>(http, {
     maxHttpBufferSize: 10_000,

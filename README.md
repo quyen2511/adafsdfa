@@ -19,7 +19,8 @@ Open <http://localhost:3001>. One process serves both the page and the game.
 **Play with friends on the same Wi-Fi:** they open `http://<your computer's IP>:3001`.
 
 **Play over the internet:** the server must be reachable. Either
-- run a tunnel from your computer, for example `cloudflared tunnel --url http://localhost:3001`, and share the address it prints, or
+- run a tunnel from your computer, for example `cloudflared tunnel --url http://localhost:3001`, and share the address it prints,
+- put it on [Render](https://render.com) with the included `render.yaml` (push to a Git repository, then New › Blueprint). Free as written; the file says what to change to keep it always awake, or
 - deploy the included `Dockerfile` to any host that runs containers and supports WebSockets. Run **one** instance, because live rooms are kept in memory.
 
 Then create a room and press **Copy invite**.

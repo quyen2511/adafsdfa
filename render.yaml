@@ -1,0 +1,27 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# As written it is free: the server sleeps after 15 quiet minutes, takes about a minute to wake,
+# and player statistics are lost whenever it sleeps or restarts.
+#
+# To keep it awake and keep statistics (about $7.25 a month, prices of December 2026):
+#   1. change `plan: free` to `plan: 0.5c-512mb`
+#   2. remove the # in front of the `disk` lines and the SQLITE_PATH lines
+services:
+  - type: web
+    name: holdem-table
+    runtime: node
+    region: singapore # cannot be changed later
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22.24.0"
+      - key: TRUST_PROXY
+        value: "1"
+    #   - key: SQLITE_PATH
+    #     value: /var/data/poker.db
+    # disk:
+    #   name: poker-data
+    #   mountPath: /var/data
+    #   sizeGB: 1

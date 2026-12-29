@@ -17,7 +17,6 @@ COPY --from=build /app/server/package.json /app/server/package.json
 COPY --from=build /app/server/dist /app/server/dist
 COPY --from=build /app/client/dist /app/client/dist
 RUN mkdir /data && chown node /data
-VOLUME /data
 USER node
 EXPOSE 3001
 CMD ["node", "dist/index.js"]

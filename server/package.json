@@ -1,0 +1,22 @@
+{
+  "name": "@poker/server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../.env src/index.ts",
+    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --packages=external --alias:@poker/shared=../shared/src/index.ts --sourcemap --outfile=dist/index.js",
+    "start": "node --env-file-if-exists=../.env dist/index.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@poker/shared": "^1.0.0",
+    "express": "^5.3.0",
+    "pg": "^8.23.1",
+    "socket.io": "^4.8.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4"
+  }
+}

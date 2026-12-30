@@ -61,7 +61,10 @@ export default function Scene() {
   return (
     <Canvas key={quality === 'low' ? 'plain' : 'post'} className="!absolute inset-0" shadows="percentage" dpr={Math.min(cap, devicePixelRatio, { low: 1, medium: 1.5, high: 2 }[quality])}
       camera={{ fov: 28, near: 1, far: 90, position: [0, 20, 6] }} gl={{ antialias: quality === 'low', powerPreference: 'high-performance' }}>
-      <PerformanceMonitor onDecline={() => setCap((c) => Math.max(0.75, Math.min(c, devicePixelRatio) - 0.25))} />
+      {/* Sharpness comes back when frames are fast again: a covered window is slowed by the browser, not by the computer. */}
+      <PerformanceMonitor bounds={() => [30, 50]} flipflops={8}
+        onDecline={() => setCap((c) => Math.max(0.75, Math.min(c, devicePixelRatio) - 0.25))}
+        onIncline={() => setCap((c) => Math.min(2, c + 0.25))} />
       <World />
     </Canvas>
   );

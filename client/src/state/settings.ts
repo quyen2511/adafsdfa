@@ -13,13 +13,19 @@ const write = (key: string, value: unknown) => { try { localStorage.setItem(key,
 export const loadSettings = (): Settings => ({ music: 0.35, sfx: 0.8, quality: 'high', ...read<Settings>('poker.settings') });
 export const saveSettings = (s: Settings) => write('poker.settings', s);
 export const loadProfile = (): Profile => {
-  const p = read<Profile>('poker.profile');
+  // This tab's own name first: two tabs can be two different guests.
+  let own: Partial<Profile> = {};
+  try { own = JSON.parse(sessionStorage.getItem('poker.profile') ?? '{}') as Partial<Profile>; } catch { /* storage blocked */ }
+  const p = { ...read<Profile>('poker.profile'), ...own };
   return {
     nickname: p.nickname ?? '',
     avatar: p.avatar && AVATARS.includes(p.avatar) ? p.avatar : AVATARS[Math.floor(Math.random() * AVATARS.length)]!,
   };
 };
-export const saveProfile = (p: Profile) => write('poker.profile', p);
+export const saveProfile = (p: Profile) => {
+  write('poker.profile', p);
+  try { sessionStorage.setItem('poker.profile', JSON.stringify(p)); } catch { /* storage blocked */ }
+};
 
 /**
  * The guest token lives in sessionStorage for this tab (survives reload) and in localStorage for

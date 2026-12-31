@@ -102,6 +102,22 @@ class AudioEngine {
   tick() { const c = this.live; if (c) this.tone(c.currentTime, 1250, 'square', 0.035, 0.001, 0.035); }
   notify() { const c = this.live; if (c) this.tone(c.currentTime, 880, 'sine', 0.08, 0.004, 0.14, undefined, true, 1175); }
   pop() { const c = this.live; if (c) this.tone(c.currentTime, 320, 'sine', 0.22, 0.004, 0.11, undefined, false, 860); }
+  /** A wet bite and some chewing. The last one is a gulp. */
+  bite(last: boolean) {
+    const c = this.live; if (!c) return;
+    const t = c.currentTime;
+    this.hiss(t, 'lowpass', 2400, 260, 2.5, 0.6, 0.006, 0.13);
+    this.tone(t, 210, 'sine', 0.35, 0.004, 0.1, undefined, false, 80);
+    if (last) { this.tone(t + 0.42, 150, 'sine', 0.6, 0.02, 0.2, undefined, true, 430); return; }
+    for (let i = 0; i < 4; i++) this.hiss(t + 0.24 + i * 0.165, 'bandpass', 500 + Math.random() * 300, 1300, 3, 0.4, 0.02, 0.07);
+  }
+  /** A burp, then a sad trombone. */
+  sick() {
+    const c = this.live; if (!c) return;
+    const t = c.currentTime;
+    for (let i = 0; i < 13; i++) this.tone(t + i * 0.034, 105 - i * 2.5, 'sawtooth', 0.16, 0.004, 0.045, undefined, true, 62);
+    [58, 57, 56, 55].forEach((n, i) => this.tone(t + 0.55 + i * 0.24, hz(n), 'sawtooth', 0.075, 0.03, i === 3 ? 0.75 : 0.2, undefined, true, hz(n) * (i === 3 ? 0.93 : 0.985)));
+  }
   allIn() {
     const c = this.live; if (!c) return;
     const t = c.currentTime;

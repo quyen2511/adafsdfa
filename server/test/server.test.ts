@@ -7,7 +7,7 @@ import { type Driver, postgresDriver, sqliteDriver } from '../src/db/drivers';
 import { Store } from '../src/db/store';
 import { TIMING } from '../src/room';
 
-const FAST = { ...TIMING, turn: 400, dealBase: 5, dealPerCard: 0, streetEnd: 5, boardCard: 5, allInBoard: 5, leaverFold: 5, resultFold: 40, resultShowdown: 60, seatHold: 600 };
+const FAST = { ...TIMING, turn: 400, dealBase: 5, dealPerCard: 0, streetEnd: 5, boardCard: 5, allInBoard: 5, leaverFold: 5, resultFold: 40, resultShowdown: 60, bust: 60, seatHold: 600 };
 
 type Reply = { ok: boolean; error?: string; code: string; token: string; playerId: string; roomCode: string | null };
 class Client {

@@ -84,6 +84,7 @@ Rules worth stating:
 - Minimum raise is the last full bet or raise. An all-in below that does not reopen raising for players
   who already acted, unless short all-ins add up to a full raise.
 - Unmatched chips are returned before pots are built. Odd chips go to the first winner left of the button.
+- When a hand leaves someone with no chips, the result stays up 6.5 seconds longer for the penalty scene.
 - When betting is over because players are all-in, the board runs out and hands are shown at showdown.
 - A disconnected player keeps the seat. On their turn the normal clock runs, then check or fold.
   They are not dealt into later hands until they return. The seat is released after 5 minutes.
@@ -101,6 +102,7 @@ Canvas (ACES tone mapping, soft shadows)
 ├─ ChipField: one instanced mesh per denomination; piles and flights
 ├─ Dealer / SB / BB buttons
 ├─ Effects: all-in shockwave and embers, victory confetti and glow
+├─ Penalty (own canvas over the table): each player who ran out of chips eats a poop behind their name
 ├─ CameraRig: near top-down, fits all six seats into the area the HUD leaves free
 └─ Post: ambient occlusion, bloom, vignette, SMAA (by quality setting)
 ```

@@ -1,9 +1,11 @@
 import { create } from 'zustand';
-import type { ChatMessage, PlayerStats, Reaction, RoomView } from '@poker/shared';
+import type { Avatar, ChatMessage, PlayerStats, Reaction, RoomView } from '@poker/shared';
 import { type Profile, type Settings, loadProfile, loadSettings, saveSettings } from './settings';
 
 export interface Toast { id: number; text: string; tone: 'info' | 'error' }
 export interface Banner { id: number; kind: 'allin' | 'win'; title: string; subtitle: string }
+/** Players who just lost their last chip and have to eat it. `at` is in now() seconds. */
+export interface Penalty { at: number; players: { seat: number; nickname: string; avatar: Avatar }[] }
 export type LiveReaction = Reaction & { key: number };
 
 interface State {
@@ -22,6 +24,7 @@ interface State {
   reactions: LiveReaction[];
   toasts: Toast[];
   banner: Banner | null;
+  penalty: Penalty | null;
   setSettings(s: Partial<Settings>): void;
   toast(text: string, tone?: Toast['tone']): void;
 }
@@ -41,6 +44,7 @@ export const useGame = create<State>((set, get) => ({
   reactions: [],
   toasts: [],
   banner: null,
+  penalty: null,
   setSettings: (s) => {
     const settings = { ...get().settings, ...s };
     saveSettings(settings);

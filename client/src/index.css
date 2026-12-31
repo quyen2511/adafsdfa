@@ -35,10 +35,12 @@ input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border-radius
 input[type='number'] { appearance: textfield; -moz-appearance: textfield; }
 input[type='number']::-webkit-inner-spin-button { display: none; }
 
+@keyframes fade { from { opacity: 0; } }
 @keyframes slam { 0% { opacity: 0; transform: scale(2.4); filter: blur(12px); } 18% { opacity: 1; transform: scale(1); filter: none; } 80% { opacity: 1; transform: scale(1.04); } 100% { opacity: 0; transform: scale(1.1); } }
 @keyframes rise { 0% { opacity: 0; transform: translateY(18px) scale(.94); } 100% { opacity: 1; transform: none; } }
 @keyframes sticker { 0% { opacity: 0; transform: translateY(20px) scale(.2) rotate(-18deg); } 14% { opacity: 1; transform: translateY(0) scale(1.25) rotate(7deg); } 24% { transform: scale(.95) rotate(-4deg); } 34%, 80% { opacity: 1; transform: scale(1) rotate(0); } 57% { transform: scale(1.06) rotate(3deg); } 100% { opacity: 0; transform: translateY(-34px) scale(.8); } }
 @keyframes emoji { 0% { opacity: 0; transform: scale(.2); } 12% { opacity: 1; transform: translateY(-6px) scale(1.4); } 25%, 65% { opacity: 1; transform: translateY(-10px) scale(1); } 45% { transform: translateY(-16px) scale(1.08) rotate(6deg); } 100% { opacity: 0; transform: translateY(-58px) scale(.8); } }
+.animate-fade { animation: fade .3s ease-out both; }
 .animate-slam { animation: slam 2.1s ease-out both; }
 .animate-rise { animation: rise .35s cubic-bezier(.2,.9,.3,1.2) both; }
 .animate-sticker { animation: sticker 2.7s ease-out both; }

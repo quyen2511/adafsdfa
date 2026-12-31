@@ -11,13 +11,16 @@ import { ChatPanel, Reactions } from './Chat';
 import { SeatPlate } from './SeatPlate';
 
 const Scene = lazy(() => import('../scene/Scene'));
+const loadPenalty = () => import('../scene/PenaltyScene');
+const PenaltyScene = lazy(loadPenalty);
 
 /** Without WebGL there is no table to draw. Say so and keep the rest of the game usable. */
-class SceneGuard extends Component<{ children: ReactNode }, { failed: boolean }> {
+class SceneGuard extends Component<{ children: ReactNode; quiet?: boolean }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
   render() {
     if (!this.state.failed) return this.props.children;
+    if (this.props.quiet) return null;
     return (
       <div role="alert" className="absolute inset-0 grid place-items-center p-6 text-center">
         <div className="max-w-sm"><p className="font-display text-xl">The 3D table could not start</p><p className="mt-2 text-sm text-muted">Turn on hardware acceleration in your browser's system settings, then reload. You can still act with the buttons below.</p></div>
@@ -105,6 +108,22 @@ function BannerView({ shifted }: { shifted: boolean }) {
   );
 }
 
+/** Shown to the whole table when someone runs out of chips. The chat and header stay usable. */
+function PenaltyOverlay() {
+  const penalty = useGame((s) => s.penalty);
+  if (!penalty) return null;
+  const names = penalty.players.map((p) => p.nickname);
+  return (
+    <div className="pointer-events-none absolute inset-0 z-[15] flex animate-fade flex-col bg-[radial-gradient(circle_at_50%_55%,#3a2a12e6,#0a0807f2_70%)] pt-14" style={{ paddingLeft: insets.left }}>
+      <div role="status" className="px-3 text-center">
+        <div className="font-display text-[clamp(24px,4.6vh,44px)] leading-tight text-brass">Out of chips!</div>
+        <div className="text-sm font-medium">{names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)} have` : `${names[0]} has`} to eat it</div>
+      </div>
+      <div className="relative min-h-0 grow"><SceneGuard quiet><Suspense fallback={null}><PenaltyScene penalty={penalty} /></Suspense></SceneGuard></div>
+    </div>
+  );
+}
+
 export function GameScreen({ view, open }: { view: RoomView; open: (m: 'settings' | 'rules') => void }) {
   const chatOpen = useGame((s) => s.chatOpen), unread = useGame((s) => s.unread), link = useGame((s) => s.link);
   const [list, setList] = useState(false), [leaving, setLeaving] = useState(false);
@@ -113,6 +132,7 @@ export function GameScreen({ view, open }: { view: RoomView; open: (m: 'settings
   const waiting = view.phase === 'waiting';
   const small = innerWidth < 1000;
 
+  useEffect(() => { void loadPenalty(); }, []); // ready before anyone needs it
   useEffect(() => { audio.startMusic(); return () => audio.stopMusic(); }, []);
   useEffect(() => { // keep the table clear of the HUD
     const measure = () => { insets.bottom = (bar.current?.offsetHeight ?? 0) + 4; insets.left = side.current && innerWidth >= 1000 ? side.current.offsetWidth + 12 : 0; };
@@ -133,6 +153,7 @@ export function GameScreen({ view, open }: { view: RoomView; open: (m: 'settings
         <Pot view={view} />
         <BannerView shifted={chatOpen && !small} />
       </div>
+      <PenaltyOverlay />
       {waiting && <WaitingPanel view={view} />}
 
       <header className="absolute inset-x-0 top-0 z-30 flex items-center gap-2 p-2">

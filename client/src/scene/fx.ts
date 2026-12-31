@@ -7,3 +7,5 @@ export const fx = {
   win(seats: number[]) { this.winAt = now(); this.winSeats = seats; },
   clear() { this.allInAt = this.winAt = -99; },
 };
+/** Penalty scene, in seconds from its start. Shared by the animation and the sounds. */
+export const PENALTY = { lift: 1.1, bites: [1.75, 2.75, 3.75], sick: 4.6, end: 6.4 } as const;

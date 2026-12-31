@@ -43,7 +43,7 @@ async function hello(): Promise<boolean> {
 
 function leaveLocally() {
   director.reset();
-  useGame.setState({ view: null, chat: [], unread: 0, reactions: [], banner: null, resultShown: false });
+  useGame.setState({ view: null, chat: [], unread: 0, reactions: [], banner: null, penalty: null, resultShown: false });
 }
 
 /** Connects as a guest. Safe to call repeatedly. */

@@ -15,6 +15,8 @@ export const TIMING = {
   boardCard: 1100, allInBoard: 2000,
   leaverFold: 500,
   resultFold: 4000, resultShowdown: 8000,
+  /** Extra time after a showdown that leaves someone with no chips, for the penalty scene. */
+  bust: 6500,
   seatHold: 5 * 60_000,
 };
 export type Timing = typeof TIMING;
@@ -251,7 +253,8 @@ export class Room {
     this.broadcast();
     if (hand.finished) {
       this.record(hand);
-      return this.after(hand.showdown ? this.timing.resultShowdown : this.timing.resultFold, () => this.endHand());
+      const bust = hand.players.some((p) => p.chips === 0) ? this.timing.bust : 0;
+      return this.after((hand.showdown ? this.timing.resultShowdown : this.timing.resultFold) + bust, () => this.endHand());
     }
     this.after(hand.toAct === null ? this.timing.allInBoard : this.timing.boardCard, () =>
       hand.toAct === null ? this.advance() : this.next());

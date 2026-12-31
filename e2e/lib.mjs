@@ -17,7 +17,7 @@ export async function startServer(port) {
   return { url: `http://localhost:${port}`, stop: () => child.kill() };
 }
 export const launch = (webgl = true) => chromium.launch({
-  channel: 'chrome', args: !webgl ? ['--disable-gpu', '--disable-3d-apis'] : process.env.GPU ? [] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+  ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }), args: !webgl ? ['--disable-gpu', '--disable-3d-apis'] : process.env.GPU ? [] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 });
 /** Test client without a browser, for filling seats in automated checks only. */
 export async function wire(url, nickname, avatar = 'bear') {

@@ -1,12 +1,14 @@
 import { type ChatMessage, type GameEvent, type RoomView, evaluate } from '@poker/shared';
 import { audio } from '../audio/engine';
 import { chips } from '../scene/chipField';
-import { fx } from '../scene/fx';
+import { PENALTY, fx, now } from '../scene/fx';
 import { useGame } from './store';
 
 /** Card reveal happens before winners are announced. */
 export const REVEAL_STEP = 0.45;
 const REVEAL_BASE = 1.3;
+/** Everyone sees who won before the losers pay. */
+const PENALTY_AFTER_WIN = 2.6;
 
 /**
  * Turns server events into sound, chip flights and overlays. The view is always the truth;
@@ -35,7 +37,7 @@ class Director {
       this.timers.forEach(clearTimeout);
       this.timers.clear();
       fx.clear();
-      useGame.setState({ resultShown: false, banner: null });
+      useGame.setState({ resultShown: false, banner: null, penalty: null });
     }
     // First view after joining or reconnecting: no replay, just show the table as it is.
     if (!prev || prev.code !== view.code) {
@@ -43,7 +45,7 @@ class Director {
       useGame.setState({ resultShown: !!view.winners });
       return;
     }
-    if (!view.winners && prev.winners) { useGame.setState({ resultShown: false, banner: null }); chips.potTo([], 0); }
+    if (!view.winners && prev.winners) { useGame.setState({ resultShown: false, banner: null, penalty: null }); chips.potTo([], 0); }
 
     let winDelay = 0;
     for (const e of events) {
@@ -92,6 +94,7 @@ class Director {
             if (side.length) detail.push(`Side pot ${sum(side)} · ${names(side)}`);
             this.banner('win', title, detail.join('\n'), showdown ? 4.5 : 2.6);
           });
+          this.penalty(view, (winDelay || 0.5) + PENALTY_AFTER_WIN);
           break;
         }
         case 'rebuy':
@@ -107,6 +110,16 @@ class Director {
     }
     if (!has('win') && !view.winners) chips.settle(view);
     if (view.turn && view.turn.seat === view.mySeat && view.turn.turnId !== prev.turn?.turnId) audio.turn();
+  }
+
+  /** Anyone left with nothing eats the poop. The server keeps the result up long enough for it. */
+  private penalty(view: RoomView, delay: number) {
+    const players = view.seats.flatMap((s) => (s?.dealt && s.chips === 0 ? [{ seat: s.seat, nickname: s.nickname, avatar: s.avatar }] : []));
+    if (!players.length) return;
+    this.later(delay, () => { useGame.setState({ banner: null, penalty: { at: now(), players } }); audio.pop(); });
+    PENALTY.bites.forEach((t, i) => this.later(delay + t, () => audio.bite(i === PENALTY.bites.length - 1)));
+    this.later(delay + PENALTY.sick, () => audio.sick());
+    this.later(delay + PENALTY.end, () => useGame.setState({ penalty: null }));
   }
 
   private banner(kind: 'allin' | 'win', title: string, subtitle: string, seconds: number) {
